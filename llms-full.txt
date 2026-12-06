@@ -44,7 +44,7 @@ This file is the expanded, self-contained companion to /llms.txt. It inlines the
 - Overview: https://pixelryu.github.io/okaeri/overview.html
 - Genre: Puzzle, Casual (cozy pet homecoming slide puzzle)
 - Platforms: iOS, Android, Roblox (out now on the App Store and Roblox; Android testers welcome on Google Play)
-- About: Okaeri — a cozy pet homecoming slide puzzle by PixelRyu. Slide a row or column of glassy food bowls; bowls wrap from one edge to the other. When a whole line becomes one pet's favorite food, that pet crosses the board. Then rotate the outer ring, where pets and owners wait, so the matching owner is on the far side. Reunite every pair to clear the stage across 60 quiet stages. No timer, 12 languages. Out now on the App Store and Roblox; Android testers welcome on Google Play.
+- About: Okaeri — a cozy pet homecoming slide puzzle by PixelRyu. Slide a row or column of glassy food bowls; bowls wrap from one edge to the other. When a whole line becomes one pet's favorite food, that pet crosses the board. Then rotate the outer ring, where pets and owners wait, so the matching owner is on the far side. Reunite every pair to clear the stage across 200 quiet stages. No timer, 12 languages. Out now on the App Store and Roblox; Android testers welcome on Google Play.
 - App Store (iOS): https://apps.apple.com/app/id6787373316
 - Roblox: https://www.roblox.com/games/104207794680922/Okaeri-Pet-Reunion-Puzzle
 - Free to play. Contact: idev10752@gmail.com
