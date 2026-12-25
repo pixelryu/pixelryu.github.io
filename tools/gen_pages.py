@@ -260,6 +260,18 @@ def rebase(markup: str) -> str:
     404 する（言語ミラーでは絶対URLに焼き込まれるのでさらに悪化する）。"""
     markup = re.sub(r'href="(?!https?:|#|mailto:|\.\./)([^"]+)"', r'href="../\1"', markup)
     markup = re.sub(r'src="(?!https?:|data:|\.\./)([^"]+)"', r'src="../\1"', markup)
+    # srcset は候補ごとに直す（トップが srcset を持つようになってから、src だけ直すと
+    # /games/google-play-badge-264.webp のような存在しない URL をブラウザが選んでしまう）。
+    # 上の src=" 置換は srcset=" には当たらない（"src" の直後が "set" のため）。
+    def _srcset(m):
+        cands = []
+        for c in m.group(1).split(","):
+            parts = c.strip().split()
+            if parts and not re.match(r'(https?:)?//|data:|\.\./|/', parts[0]):
+                parts[0] = "../" + parts[0]
+            cands.append(" ".join(parts))
+        return 'srcset="%s"' % ", ".join(cands)
+    markup = re.sub(r'srcset="([^"]+)"', _srcset, markup)
     return markup
 
 
