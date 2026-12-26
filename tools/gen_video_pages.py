@@ -21,7 +21,7 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 REPO = os.path.normpath(os.path.join(ROOT, ".."))  # koba_game_01 (holds 00xx_<app>/store)
 BCV = "20260618213000"   # default breadcrumb.js cache key for generated pages
 VIDV = "20260618213000"  # default cache key for the (re)deployed portrait videos
-APP_CACHE = {"okaeri": "20260628114500", "wagashi": "20260629104135"}
+APP_CACHE = {"okaeri": "20260628114500", "wagashi": "20260629104135", "counterparts": "20261226145326"}
 
 LANGUAGES = ('[{"code":"en","flag":"\\ud83c\\uddfa\\ud83c\\uddf8","name":"English"},'
  '{"code":"ja","flag":"\\ud83c\\uddef\\ud83c\\uddf5","name":"\\u65e5\\u672c\\u8a9e"},'
@@ -63,8 +63,9 @@ APPS = {
  # ver2 の縦は V_01 の1本のみ（V_02/V_03 は作らない設計）。
  "wagashi":            ("WAGASHI","promotion_H_story.mp4","promotion_H_story_ja.mp4","0012_wagashi",
                         [("promotion_V_01_en.mp4","promotion_V_01_ja.mp4")]),
+ # V_03 と H_story は _fix_ 版が正（fix 前は旧デザインの球と根拠のない「®」が映る）。
  "counterparts":       ("CounterParts","promotion_H_story.mp4","promotion_H_story_ja.mp4","0011_counterparts",
-                        [("promotion_V_01_en.mp4","promotion_V_01_ja.mp4"),("promotion_V_02_en.mp4","promotion_V_02_ja.mp4"),("promotion_V_03_en.mp4","promotion_V_03_ja.mp4")]),
+                        [("promotion_V_01_en.mp4","promotion_V_01_ja.mp4"),("promotion_V_02_en.mp4","promotion_V_02_ja.mp4"),("promotion_V_03_fix_en.mp4","promotion_V_03_fix_ja.mp4")]),
  "tatami":             ("TATAMI","promotion_H_story.mp4","promotion_H_story_ja.mp4","0010_tatami",
                         [("promotion_V_01_en.mp4","promotion_V_01_ja.mp4"),("promotion_V_02_en.mp4","promotion_V_02_ja.mp4"),("promotion_V_03_en.mp4","promotion_V_03_ja.mp4")]),
  "temari":             ("TEMARI","promotion_H_story.mp4","promotion_H_story_ja.mp4","0009_temari",
