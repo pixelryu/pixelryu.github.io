@@ -3,6 +3,9 @@
 > このディレクトリ（`PixelRyu/`）自体が公開リポ `pixelryu.github.io` の git リポジトリ。
 > `git push origin main` すると GitHub Pages が再ビルドして本番反映される。
 >
+> ページの作り方・登録先・再生成の順番の正本は、親リポジトリの `playbook/07_marketing.md` §2。
+> push は、ユーザーの指示か了承の後に行う（親リポジトリの `CLAUDE.md`）。
+>
 > **このリストの目的: 「パンくずリストが消える」事故を含む、デプロイ時の取りこぼしを無くす。**
 
 ---
@@ -51,7 +54,7 @@ python3 tools/check_site.py
 - [ ] 参照の `?v=` を**全箇所**新タイムスタンプに更新
       - 例: TEMARI 横長動画は **3箇所**（`<source>` ＋ JS の `ja`/`en` 言語別差し替え）
 - [ ] タイムスタンプは `date +%Y%m%d%H%M%S` で取得（年月日時分秒・各2桁）
-- [ ] 動画は**無加工で反映**（ユーザー制作の原本を再圧縮・上書きしない）
+- [ ] **原本は触らずに残し**、サイト用の軽い版を別に作って `store/web/` に置き、それを反映する（正本 = `playbook/07_marketing.md` §2-5）
 
 ---
 
@@ -59,8 +62,7 @@ python3 tools/check_site.py
 
 - [ ] `python3 tools/check_site.py` が `OK`
 - [ ] `git add -A <変更ファイル>` → `git status --short` で**意図通りの差分のみ**か確認
-- [ ] コミットメッセージは日本語 `[種別] 要約（50字以内）` ＋ 箇条書き ＋ 末尾に
-      `Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>`
+- [ ] コミットメッセージは日本語 `[種別] 要約（50字以内）` ＋ 箇条書き（書式は親リポジトリの `CLAUDE.md`）
 - [ ] 大容量（動画）push 対策はこのリポに設定済み:
       `git config http.version HTTP/1.1` / `git config http.postBuffer 524288000`
 - [ ] `git push origin main`。`408` が出たら**まず同じコマンドでリトライ**（断続的に起きる）
@@ -69,9 +71,8 @@ python3 tools/check_site.py
 
 ---
 
-## 付録: 現在 `breadcrumb.js` に登録済みのアプリ slug
+## 付録: 登録済みのアプリ slug
 
-`mole-whack` / `liquid-glow` / `hotaru` / `issen` / `parcel-pals` / `sumlings` /
-`hayate` / `bounce-cat` / `temari` / `tatami`
+正本は `breadcrumb.js` の `APP_NAMES`。ここに一覧は置かない（`python3 tools/check_site.py` を実行すると、登録済みの一覧が表示される）。
 
-新アプリを足したらここと `breadcrumb.js` の `APP_NAMES` の両方を更新する。
+新アプリの登録先は `APP_NAMES` のほかにもある（全部の表 = `playbook/07_marketing.md` §2-3）。
