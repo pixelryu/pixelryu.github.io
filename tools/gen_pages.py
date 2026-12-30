@@ -104,7 +104,9 @@ def extract_games():
         no = re.search(r'class="game-no">(\d+)<', seg)
         genres = sorted(set(re.findall(r'genre-tag genre-([a-z]+)', seg)))
         ios = re.search(r'href="(https://apps\.apple\.com/[^"]+)"', seg)
-        rbx = re.search(r'href="(https://www\.roblox\.com/games/[^"]+)"', seg)
+        # data-status="testing" のリンクは、まだだれでも遊べる状態ではないので公開中に数えない
+        rbx = re.search(r'href="(https://www\.roblox\.com/games/[^"]+)"',
+                        re.sub(r'<a\b[^>]*data-status="testing"[^>]*>', '', seg))
         badges = re.search(r'<div class="store-badges[^"]*"[^>]*>(.*?)</div>', seg, re.S)
         games.append({
             "slug": slug, "title_key": title_key, "title_en": title_en,

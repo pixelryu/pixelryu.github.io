@@ -149,6 +149,8 @@ for p in sorted(glob.glob(os.path.join(ROOT, "*", "*.html"))) + [os.path.join(RO
 for d in app_dirs:
     p = os.path.join(d, "index.html")
     src = read(p)
+    # data-status="testing" のバッジ（テスト中の Roblox など）は公開中に数えない
+    src = re.sub(r'<a\b[^>]*data-status="testing"[^>]*>', '', src)
     plats, badge_urls = [], []
     am = re.search(r'<a[^>]+href="(https://apps\.apple\.com/app/id\d+)"', src)
     pm = re.search(r'<a[^>]+href="(https://play\.google\.com/store/apps/details\?id=[\w.]+)"', src)
