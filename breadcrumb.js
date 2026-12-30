@@ -24,6 +24,7 @@
 
   // App display names (brand). `all` is the default; add per-language keys to override.
   var APP_NAMES = {
+    "narimono":    { all: "NARIMONO" },
     "kado":        { all: "KADŌ", ja: "華道" },
     "hanko":       { all: "HANKO" },
     "okaeri":      { all: "Okaeri", ja: "おかえり" },

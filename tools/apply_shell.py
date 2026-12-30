@@ -46,6 +46,7 @@ LANG_DIRS = {"ja", "zh", "ko", "hi", "id", "de", "fr", "it", "es", "pt", "ru"}
 # 18件（19 slug のうち liquid-glow 旧ページは載せない）＝ tools/gen_pages.py の
 # extract_games() と同じ方針。理由はそちらの docstring を参照。
 GAMES = [
+    ("narimono", "NARIMONO"),
     ("kado", "KADŌ"),
     ("hanko", "HANKO"),
     ("hoshikari", "Hoshikari"),

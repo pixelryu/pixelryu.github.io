@@ -21,6 +21,13 @@ This file is the expanded, self-contained companion to /llms.txt. It inlines the
 
 ## Games — full details
 
+### NARIMONO
+- Page: https://pixelryu.github.io/narimono/
+- Genre: Puzzle, Casual (Japanese fill-in logic puzzle on rows and columns)
+- Platforms: iOS, Android (coming soon to the App Store and Google Play)
+- About: NARIMONO is a fill-in puzzle with three Japanese instruments: a big drum, a shamisen and a bamboo flute. Tap an empty square to change its picture. Two rules hold from the first stage to the last. In any row or column, never put a different picture anywhere between two matching ones. Every row and every column must have all three pictures, at least once each. Boards grow from 4x4 to 7x7, and a program has checked that each of the 200 stages has exactly one solution. If you get stuck, a hint shows a square you can work out and tells you why. Tap an empty square: the picture changes from flute to shamisen to drum and back to empty. Fill the whole board so that both rules hold in every row and column, and the stage clears by itself. There is no timer. Check, Hint and Answer are there when you are stuck.
+- Free to play, with ads. No in-app purchases. Contact: idev10752@gmail.com
+
 ### KADŌ
 - Page: https://pixelryu.github.io/kado/
 - Genre: Puzzle, Casual (Japanese flower-arranging constraint puzzle on a kenzan)

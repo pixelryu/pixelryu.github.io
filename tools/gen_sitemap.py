@@ -15,7 +15,7 @@ import xml.dom.minidom as minidom
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 SITE = "https://pixelryu.github.io/"
 LANGS = ["en", "ja", "zh", "ko", "hi", "id", "de", "fr", "it", "es", "pt", "ru"]
-GAMES = ["kado", "hanko", "okaeri", "shizuku", "senko", "wagashi", "counterparts", "temari", "tatami",
+GAMES = ["narimono", "kado", "hanko", "okaeri", "shizuku", "senko", "wagashi", "counterparts", "temari", "tatami",
          "bounce-cat", "hoshikari", "hayate", "sumlings", "parcel-pals", "issen", "hotaru",
          "liquid-glow-cosmic", "liquid-glow", "mole-whack"]
 TODAY = datetime.date.today().isoformat()
