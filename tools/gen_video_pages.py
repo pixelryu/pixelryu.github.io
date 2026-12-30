@@ -15,7 +15,7 @@ CounterParts is intentionally absent: it has no portrait promo video.
 
 Run:  python3 tools/gen_video_pages.py
 """
-import io, os, glob, shutil, json
+import io, os, re, glob, shutil, json
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 REPO = os.path.normpath(os.path.join(ROOT, ".."))  # koba_game_01 (holds 00xx_<app>/store)
@@ -44,6 +44,9 @@ SUB = {
 
 # slug -> (Title, horizontal_en, horizontal_ja|None, src_subdir, [ (vert_src_en, vert_src_ja|None), ... ])
 APPS = {
+ # NARIMONO は横が3本（2・3本目は EXTRA_H）、縦が5本。軽量版は store/web/。
+ "narimono":            ("NARIMONO","promotion_H_story.mp4","promotion_H_story_ja.mp4","0019_narimono",
+                        [("web/promotion_V_0%d_en.mp4" % n,"web/promotion_V_0%d_ja.mp4" % n) for n in range(1, 6)]),
  # KADŌ も store/ にフル解像度マスターを置き、サイト用の軽量版は store/web/ に別置き（Hoshikari と同方式）。
  "kado":                ("KADŌ","promotion_H_story.mp4","promotion_H_story_ja.mp4","0018_kado",
                         [("web/promotion_V_01_en.mp4","web/promotion_V_01_ja.mp4"),("web/promotion_V_02_en.mp4","web/promotion_V_02_ja.mp4"),("web/promotion_V_03_en.mp4","web/promotion_V_03_ja.mp4")]),
@@ -87,6 +90,24 @@ APPS = {
  "mole-whack":         ("Mole Whack","promotion_H_compilation.mp4",None,"0001_first_trial",
                         [("promotion_V_01.mp4",None)]),
 }
+
+# 横が2本以上ある作品だけ。2本目からの横動画（EN, JA）。1本目と同じく、ファイルは手で <app>/ に置く。
+EXTRA_H = {
+ "narimono": [("promotion_H_performers.mp4","promotion_H_performers_ja.mp4"),("promotion_H_challenge.mp4","promotion_H_challenge_ja.mp4")],
+}
+# 横動画ごとの静止画（EN, JA）。1本目から順に。無い作品は og.png のまま。
+POSTERS = {
+ "narimono": [("video_story.webp","video_story_ja.webp"),("video_performers.webp","video_performers_ja.webp"),("video_challenge.webp","video_challenge_ja.webp")],
+}
+# 一部のストアでまだ公開していない作品。公開状況の文（soon_note）を、作品ページの12言語の文から写して見出しの下に出す。
+# 全ストアで公開したら、ここから外して作り直す。
+SOON = {"narimono"}
+
+def soon_notes(slug):
+    m = re.search(r"const i18n = (\{.*?\});\n", io.open(os.path.join(ROOT, slug, "index.html"), encoding="utf-8").read(), re.S)
+    d = {k: v["soon_note"] for k, v in json.loads(m.group(1)).items()}
+    assert set(d) == set(SUB), slug
+    return d
 
 CSS = (
  "*{box-sizing:border-box}"
@@ -148,11 +169,11 @@ TPL = """<!DOCTYPE html>
   <header class="vp-head">
     <img class="vp-icon" src="icon.png" alt="{title} icon" width="96" height="96">
     <h1 class="vp-title">{title}</h1>
-    <p class="vp-sub" data-i18n="videos_sub">Promo videos</p>
+    <p class="vp-sub" data-i18n="videos_sub">Promo videos</p>{soon_html}
   </header>
-  <video id="promo-h" class="vp-video vp-h" controls playsinline preload="metadata" poster="og.png" aria-label="{title} landscape promo video">
+  <video id="promo-h" class="vp-video vp-h" controls playsinline preload="metadata" poster="{poster}" aria-label="{title} landscape promo video">
     <source src="{h_en}" type="video/mp4">
-  </video>
+  </video>{extra_html}
   <div class="vp-vrow">
 {vertical_videos}
   </div>
@@ -164,7 +185,7 @@ TPL = """<!DOCTYPE html>
   const H_EN = "{h_en}", H_JA = {h_ja_js};
   const V_PARTS = {v_parts_json};
   const VIDV = "{vidv}";
-  const LANG_STORAGE_KEY = 'pixelryu_lang_v2';
+  const LANG_STORAGE_KEY = 'pixelryu_lang_v2';{extra_const}
 
   function detectLang() {{
     try {{ var s = localStorage.getItem(LANG_STORAGE_KEY); if (s && i18n[s]) return s; }} catch (e) {{}}
@@ -187,7 +208,7 @@ TPL = """<!DOCTYPE html>
       var k = el.getAttribute('data-i18n'); if (k in dict) el.textContent = dict[k];
     }});
     var ja = (lang === 'ja');
-    setSrc('promo-h', (ja && H_JA) ? H_JA : H_EN);
+    setSrc('promo-h', (ja && H_JA) ? H_JA : H_EN);{extra_set}
     V_PARTS.forEach(function(pt){{
       setSrc(pt.id, pt.base + ((ja && pt.ja) ? '_ja' : '') + '.mp4?v=' + VIDV);
     }});
@@ -247,7 +268,26 @@ def main():
                 '    </video>' % (vid, title, i, base, cache_v))
         h_en_v = h_en + "?v=" + cache_v
         h_ja_v = (h_ja + "?v=" + cache_v) if h_ja else None
+        extra, posters, notes = EXTRA_H.get(slug, []), POSTERS.get(slug), soon_notes(slug) if slug in SOON else None
+        for f in [x for pair in extra + (posters or []) for x in pair]:
+            assert os.path.exists(os.path.join(appdir, f)), "%s/%s がまだ無い" % (slug, f)
+        q = lambda f: f + "?v=" + cache_v
+        extra_html = "".join(
+            '\n  <video id="promo-h%d" class="vp-video vp-h" controls playsinline preload="metadata" poster="%s" aria-label="%s landscape promo video %d">'
+            '\n    <source src="%s" type="video/mp4">\n  </video>' % (i, q(posters[i - 1][0]), title, i, q(en)) for i, (en, _) in enumerate(extra, 2))
+        extra_const = extra_set = ""
+        if notes:
+            extra_const += "\n  const SOON = %s; LANGUAGES.forEach(function(l){ i18n[l.code].soon_note = SOON[l.code]; });" % json.dumps(notes, ensure_ascii=False)
+        if posters:
+            hs = [{"id": "promo-h" + (str(i) if i > 1 else ""), "en": q(e), "ja": q(j), "pen": q(posters[i - 1][0]), "pja": q(posters[i - 1][1])}
+                  for i, (e, j) in enumerate([(h_en, h_ja)] + extra, 1)]
+            extra_const += "\n  const HS = %s;" % json.dumps(hs)
+            extra_set = ("\n    HS.forEach(function(h){ var v = document.getElementById(h.id); v.setAttribute('poster', ja ? h.pja : h.pen);"
+                         " setSrc(h.id, ja ? h.ja : h.en); });")
         html = TPL.format(
+            soon_html='\n    <p class="vp-sub" data-i18n="soon_note" style="margin-top:6px">%s</p>' % notes["en"] if notes else "",
+            poster=q(posters[0][0]) if posters else "og.png",
+            extra_html=extra_html, extra_const=extra_const, extra_set=extra_set,
             title=title, slug=slug, css=CSS, languages=LANGUAGES,
             sub_json=json.dumps(SUB, ensure_ascii=False),
             vertical_videos="\n".join(vids_html),
