@@ -222,7 +222,8 @@ def absolutize(src, orig, L):
         return m.group(1) + ", ".join(candidates) + m.group(3)
 
     src = re.sub(r'(<a [^>]*?\bhref=")([^"]*)(")(?=[^>]*\bdata-pr-lang=")', lang_link, src)
-    src = re.sub(r'(\b(?:href|src)=")([^"]+)(")', repl, src)
+    # poster（動画の表紙）も画像なので同じ扱い。外すと言語別ページで 404 になる。
+    src = re.sub(r'(\b(?:href|src|poster)=")([^"]+)(")', repl, src)
     return re.sub(r'(\b(?:srcset|imagesrcset)=")([^"]+)(")', srcset, src)
 
 
