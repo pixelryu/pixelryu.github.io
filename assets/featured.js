@@ -143,7 +143,7 @@
     var b = ev.target.closest ? ev.target.closest('[data-act]') : null;
     if (!b) return;
     var act = b.getAttribute('data-act');
-    if (act === 'toggle') { paused = !paused; sync(); plan(); }
+    if (act === 'toggle') { paused = !paused; sync(); plan(); planHero(); }
     else go(act === 'next' ? 1 : -1);
   });
   /* 指で触った後に「マウスが上にある」が残らないよう、マウスの時だけ見る */
@@ -160,7 +160,7 @@
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (es) { seen = es[es.length - 1].isIntersecting; plan(); }, { threshold: 0.25 }).observe(root);
   }
-  if (mq.addEventListener) mq.addEventListener('change', function () { if (mq.matches) { paused = true; sync(); plan(); } });
+  if (mq.addEventListener) mq.addEventListener('change', function () { if (mq.matches) { paused = true; sync(); plan(); planHero(); } });
 
   /* 横になぞって送る（縦のスクロールは邪魔しない） */
   var x0 = null, y0 = 0;
@@ -176,5 +176,74 @@
   }, { passive: true });
   track.addEventListener('touchcancel', function () { x0 = null; plan(); }, { passive: true });
 
-  sync(); plan();
+  /* ---- 見出しの横の3枚 ----
+     中央は最新作のまま。左右を交互に裏返して、ほかの作品に替える。
+     出す順は、HTML の小さな script が混ぜた山（prDeck）の上から。山が一巡するまで同じ作品は出ない。
+     止まる条件は大きな枠と同じ（止めるボタンは共通）。 */
+  var hero = document.querySelector('.pr-hero-art'), planHero = function () {};
+  (function () {
+    var cs = hero && hero.querySelectorAll('.pr-hero-card');
+    if (!cs || cs.length !== 3 || !hero.prDeck || !hero.prSet) return;
+    var FLIP = 3500, TURN = 800, side = 0, busy = false, hv = false, fc = false, on = true, held = false, ht = 0, tm = 0;
+    /* 今、絵と行き先を替えてはいけないか（選ぼうとしている・押している・見えていない・止めてある） */
+    function hold() { return paused || mq.matches || hv || fc || held || !on || document.hidden; }
+    planHero = function () {
+      clearTimeout(tm);
+      if (busy || hold()) return;
+      tm = setTimeout(flip, FLIP);
+    };
+    function flip() {
+      var card = cs[side ? 2 : 0], other = cs[side ? 0 : 2], box = card.querySelector('.pr-hero-flip');
+      var old = box.querySelector('.pr-hero-face'), neu = old.cloneNode(), g = hero.prDeck.shift();
+      hero.prDeck.push(g);
+      if (g[0] === other.getAttribute('data-game') || g[0] === card.getAttribute('data-game')) { planHero(); return; }
+      busy = true;
+      neu.removeAttribute('fetchpriority');
+      var swap = hero.prSet(card, g, neu);
+      /* 絵が読めてから回す（白い面を見せない）。読めなければ、この回は何もしない。 */
+      (neu.decode ? neu.decode() : Promise.resolve()).then(function () {
+        if (hold()) { busy = false; planHero(); return; }
+        box.className = 'pr-hero-flip is-out';
+        box.style.transform = 'rotateY(90deg)';
+        setTimeout(function () {              /* 真横を向いて見えない時に、絵・行き先・名前を一度に替える */
+          if (!hold()) {                      /* 回っている間に触られたら、替えずに元の面へ戻す */
+            side = 1 - side;
+            box.replaceChild(neu, old); swap();
+            var d = dicts[document.documentElement.lang] || dicts.en;
+            if (d[g[1]]) card.setAttribute('aria-label', d[g[1]]);
+            box.className = 'pr-hero-flip';
+            box.style.transform = 'rotateY(-90deg)';
+            void box.offsetWidth;
+          }
+          box.className = 'pr-hero-flip is-in';
+          box.style.transform = 'rotateY(0deg)';
+          setTimeout(function () {
+            box.className = 'pr-hero-flip'; box.style.transform = '';
+            busy = false; planHero();
+          }, TURN / 2 + 40);
+        }, TURN / 2 + 20);
+      }, function () { busy = false; planHero(); });
+    }
+    hero.addEventListener('pointerdown', function () { clearTimeout(ht); held = true; planHero(); });
+    ['pointerup', 'pointercancel'].forEach(function (t) {
+      document.addEventListener(t, function () {
+        if (!held) return;
+        clearTimeout(ht); ht = setTimeout(function () { held = false; planHero(); }, 500);   /* click は離した後に来る */
+      });
+    });
+    hero.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { hv = true; planHero(); } });
+    hero.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { hv = false; planHero(); } });
+    hero.addEventListener('focusin', function (e) {
+      var kb = true;
+      try { kb = e.target.matches(':focus-visible'); } catch (x) {}
+      fc = kb; planHero();
+    });
+    hero.addEventListener('focusout', function () { fc = false; planHero(); });
+    document.addEventListener('visibilitychange', planHero);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) { on = es[es.length - 1].isIntersecting; planHero(); }, { threshold: 0.25 }).observe(hero);
+    }
+  })();
+
+  sync(); plan(); planHero();
 })();

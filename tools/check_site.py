@@ -246,8 +246,10 @@ for slug in re.findall(r'<li class="game-card"[^>]*>.*?<a href="([a-z0-9-]+)/"',
     n = len(re.findall(r"(?m)^\s+%s: " % key, home))
     lost = [w for w in (480, 768, 1200)
             if not os.path.exists(os.path.join(ROOT, "assets", "featured", "%s-%d.webp" % (slug, w)))]
+    lost += ["tall-%d" % w for w in (240, 360, 480)
+             if not os.path.exists(os.path.join(ROOT, "assets", "featured", "%s-tall-%d.webp" % (slug, w)))]
     if n != 12 or lost:
-        errors.append("[featured] %s: 一言 %d/12言語・無い絵 %s（tools/gen_featured.py の ART に足して実行）" % (slug, n, lost))
+        errors.append("[featured] %s: 一言 %d/12言語・無い絵 %s（tools/gen_featured.py の ART と TALL に足して実行）" % (slug, n, lost))
 # 枠の最初の1枚は最新作（一覧の先頭のカード）。バッジもカードと同じか。
 _c = re.search(r'<li class="game-card"[^>]*>(.*?)</li>', home, re.S)
 _f = re.search(r"<!-- feat:first start -->(.*?)<!-- feat:first end -->", home, re.S)
@@ -255,6 +257,26 @@ _b = lambda t: re.findall(r"\S+", (re.search(r'<div class="store-badges[^>]*>(.*
 _g = lambda t: re.search(r'<a [^>]*href="([a-z0-9-]+)/"', t)
 if not _f or not _g(_f[1]) or _g(_f[1])[1] != _g(_c[1])[1] or not _b(_f[1]) or _b(_f[1]) != _b(_c[1]):
     errors.append("[featured] 枠の最初の1枚が、一覧の先頭のカードと違う（/usr/bin/python3 tools/gen_featured.py --text を実行）")
+# 見出しの横の3枚: 中央＝最新作、左右の候補＝ほかの全作品（題のキーも一覧と同じか）。英語と11の言語別ページ。
+def hero_ok(html, lang):
+    tail = "/" if lang == "en" else "/%s/" % lang
+    pre = "" if lang == "en" else "https://pixelryu.github.io/"
+    link = r'<a href="%s([a-z0-9-]+)%s"(?: data-i18n="(\w+)")?' % (re.escape(pre), re.escape(tail))
+    games = re.findall(r'<li class="game-card"[^>]*>.*?' + link, html, re.S)
+    h = re.search(r"<!-- hero:cards start -->(.*?)<!-- hero:cards end -->", html, re.S)
+    if not h or len(games) != len(home_games):
+        return False
+    three = re.findall(r'class="pr-hero-card" href="%s([a-z0-9-]+)%s" data-game="([a-z0-9-]+)"(?: data-i18n-attr="aria-label" data-i18n="(\w+)")?'
+                       % (re.escape(pre), re.escape(tail)), h[1])
+    pool = re.findall(r'\["([a-z0-9-]+)","(\w*)"[\],]', h[1])
+    return ([(a, c) for a, b, c in three if a == b] == [games[1], games[0], games[2]] and pool == games[1:])
+
+
+home_games = re.findall(r'<li class="game-card"', home)
+for _l in ["en"] + sorted(d for d in os.listdir(ROOT) if re.fullmatch(r"[a-z]{2}", d) and os.path.exists(os.path.join(ROOT, d, "index.html"))):
+    _p = os.path.join(ROOT, "index.html") if _l == "en" else os.path.join(ROOT, _l, "index.html")
+    if not hero_ok(open(_p, encoding="utf-8").read(), _l):
+        errors.append("[featured] %s: 見出しの横の3枚が、一覧の作品と違う（/usr/bin/python3 tools/gen_featured.py --text → tools/gen_i18n_pages.py home を実行）" % _l)
 
 if warns:
     print("\n".join("WARN  " + w for w in sorted(set(warns))))

@@ -4,9 +4,11 @@
 
 作る物:
   1) assets/featured/<slug>-{480,768,1200}.webp … 3:2 に切り抜いた絵（原画は親リポジトリの各作品）
+     assets/featured/<slug>-tall-{240,360,480}.webp … 見出しの横の3枚に出す縦長（3:4）の絵
   2) トップ index.html の i18n に feat_* のキー（12言語）… 作品ページの一言を写す
 
   3) トップの枠に、最初の1枚（最新作＝一覧の先頭のカード）の HTML … JS が動かなくても見える
+  4) 見出しの横の3枚の HTML（中央＝最新作・左右＝ほかの作品から無作為）
 2枚目からの題・配信バッジ・リンクは、assets/featured.js が画面上のカード（.game-card）から写す。
 最新作のカードを直した時も、ここを実行し直す（ずれていると check_site.py がエラーを出す）。
 新しい作品を足したら ART に1行足して実行する（足りないと、ここと check_site.py がエラーを出す）。
@@ -46,6 +48,30 @@ ART = {
     "mole-whack": ("0001_first_trial/assets/icon.png", .5, .5, 1, "subtitle"),
 }
 
+# 縦長（3:4）の絵。slug: (原画, 切り抜く中心 x, y, 使う幅の割合)
+TALL_SIZES = (240, 360, 480)
+TALL = {
+    "narimono": ("PixelRyu/narimono/key_hero.png", .8, .5, 1),
+    "kado": ("0018_kado/assets/images/key_hero_org.png", .47, .62, .86),
+    "hanko": ("PixelRyu/hanko/key_hero.png", .5, .5, 1),
+    "hoshikari": ("0016_hoshikari/store/keyvisual/kv1_breakthrough.png", .5, .5, 1),
+    "okaeri": ("0015_okaeri/store/promo_src/okaeri_anime_clips/clip_04_reunion_hug_base.png", .5, .5, 1),
+    "shizuku": ("0014_shizuku/store/key_hero_org.png", .5, .5, 1),
+    "senko": ("0013_senko/store/promo_src/a2_ember_org.png", .5, .5, 1),
+    "wagashi": ("0012_wagashi/store/promo_src/p2_05_org.png", .5, .5, 1),
+    "counterparts": ("0011_counterparts/store/promo_src/p3_02_org.png", .5, .5, 1),
+    "tatami": ("0010_tatami/store/promo_src/02_samurai_carry.png", .5, .5, 1),
+    "temari": ("0009_temari/store/promo/promo_hero_corridor_v.png", .5, .5, 1),
+    "bounce-cat": ("0008_bounce_cat/assets/launcher_icons/icon_1024.png", .55, .5, 1),
+    "hayate": ("0007_hayate/assets/keyart_title.png", .3, .5, 1),
+    "sumlings": ("0006_sumlings/store/promo_src/clips/garden_bloom_base.png", .5, .5, 1),
+    "parcel-pals": ("0005_parcel_pals/store/promo_src/C/base_child_arrives.png", .5, .47, 1),
+    "issen": ("0004_issen/store/promo_src/C/C6.png", .5, .5, 1),
+    "hotaru": ("0003_hotaru/store/promo_src/shared/p1_02_org.png", .5, .5, 1),
+    "liquid-glow-cosmic": ("0002_liquid_glow/store/_cap/board_busy.png", .5, .48, 1),
+    "mole-whack": ("0001_first_trial/assets/icon.png", .5, .5, 1),
+}
+
 LABEL = {"en": "Featured game", "ja": "注目のゲーム", "zh": "精选游戏", "ko": "추천 게임", "hi": "चुनिंदा गेम",
          "id": "Game pilihan", "de": "Spiel im Fokus", "fr": "Jeu à découvrir", "it": "Gioco in evidenza",
          "es": "Juego destacado", "pt": "Jogo em destaque", "ru": "Избранная игра"}
@@ -74,27 +100,33 @@ def home_slugs(src):
     return re.findall(r'<li class="game-card"[^>]*>.*?<a href="([a-z0-9-]+)/"', src, re.S)
 
 
+def cut(path, cx, cy, frac, ratio):
+    """原画から、中心 (cx, cy) の ratio（横÷縦）の範囲を切り抜く。"""
+    from PIL import Image
+    im = Image.open(os.path.join(REPO, path))
+    if im.mode in ("RGBA", "LA", "P"):
+        im = im.convert("RGBA")
+        im = Image.alpha_composite(Image.new("RGBA", im.size, (0, 0, 0, 255)), im)
+    im = im.convert("RGB")
+    W, H = im.size
+    w = min(W, H * ratio) * frac
+    h = w / ratio
+    x = min(max(cx * W - w / 2, 0), W - w)
+    y = min(max(cy * H - h / 2, 0), H - h)
+    return im.crop((round(x), round(y), round(x + w), round(y + h)))
+
+
 def make_images():
     from PIL import Image
     out = os.path.join(ROOT, "assets", "featured")
     os.makedirs(out, exist_ok=True)
-    for slug, (path, cx, cy, frac, _k) in ART.items():
-        im = Image.open(os.path.join(REPO, path))
-        if im.mode in ("RGBA", "LA", "P"):
-            im = im.convert("RGBA")
-            bg = Image.new("RGBA", im.size, (0, 0, 0, 255))
-            im = Image.alpha_composite(bg, im)
-        im = im.convert("RGB")
-        W, H = im.size
-        w = min(W, H * 1.5) * frac
-        h = w / 1.5
-        x = min(max(cx * W - w / 2, 0), W - w)
-        y = min(max(cy * H - h / 2, 0), H - h)
-        im = im.crop((round(x), round(y), round(x + w), round(y + h)))
-        for s in SIZES:
-            im.resize((s, round(s / 1.5)), Image.LANCZOS).save(
-                os.path.join(out, "%s-%d.webp" % (slug, s)), "WEBP", quality=80, method=6)
-        print("  %-20s %dx%d -> 3:2" % (slug, W, H))
+    for table, sizes, ratio, tag in ((ART, SIZES, 1.5, ""), (TALL, TALL_SIZES, .75, "tall-")):
+        for slug, a in table.items():
+            im = cut(a[0], a[1], a[2], a[3], ratio)
+            for s in sizes:
+                im.resize((s, round(s / ratio)), Image.LANCZOS).save(
+                    os.path.join(out, "%s-%s%d.webp" % (slug, tag, s)), "WEBP", quality=80, method=6)
+        print("  %d 作品 %s" % (len(table), tag or "3:2"))
 
 
 def make_text(src):
@@ -155,17 +187,55 @@ def put_first(src):
     return FIRST.sub(lambda m: m.group(1) + first_slide(src, en) + m.group(2), src)
 
 
+def hero_cards(src, en):
+    """見出しの横の3枚。中央＝最新作。左右は、直後の小さな script がほかの作品から無作為に選ぶ
+    （HTML に書いてある左右の2枚は、JS が動かない時だけ見える）。"""
+    # [slug, 題のキー]。題が固定の文字の作品（Liquid Glow）は [slug, "", 題]
+    pairs = []
+    for slug, key, text in re.findall(
+            r'<li class="game-card"[^>]*>.*?<a href="([a-z0-9-]+)/"(?: data-i18n="(\w+)")?>([^<]*)</a>', src, re.S):
+        pairs.append([slug, key] if key else [slug, "", text])
+    assert [x[0] for x in pairs] == home_slugs(src)
+    esc = lambda t: t.replace("&", "&amp;").replace("<", "&lt;").replace('"', "&quot;")
+
+    def card(g, main):
+        slug, key = g[:2]
+        i18n = ' data-i18n-attr="aria-label" data-i18n="%s"' % key if key else ""
+        p = "assets/featured/%s-tall-" % slug
+        return ('      <a class="pr-hero-card" href="%s/" data-game="%s"%s aria-label="%s">'
+                '<span class="pr-hero-flip"><img class="pr-hero-face" src="%s240.webp" srcset="%s240.webp 240w, %s360.webp 360w, %s480.webp 480w" '
+                'sizes="(max-width: 760px) 30vw, 180px" alt="" width="480" height="640"%s decoding="async"></span></a>\n'
+                % (slug, slug, i18n, esc(en[key] if key else g[2]), p, p, p, p, ' fetchpriority="high"' if main else ""))
+    new, left, right = pairs[0], pairs[1], pairs[2]
+    rest = json.dumps(pairs[1:], ensure_ascii=False, separators=(",", ":"))
+    return (card(left, False) + card(new, True) + card(right, False)
+            + "      <script>(function(){var a=document.currentScript.parentNode,c=a.querySelectorAll('.pr-hero-card'),d=" + rest
+            + ",i,j,t;for(i=d.length-1;i>0;i--){j=Math.floor(Math.random()*(i+1));t=d[i];d[i]=d[j];d[j]=t}"
+            "a.prSet=function(e,g,m){var o=e.getAttribute('data-game'),r=function(v){return v.split(o+'/').join(g[0]+'/').split('/'+o+'-tall-').join('/'+g[0]+'-tall-')};"
+            "m.srcset=r(m.srcset);m.src=r(m.getAttribute('src'));return function(){e.href=r(e.getAttribute('href'));e.setAttribute('data-game',g[0]);e.setAttribute('data-i18n-attr','aria-label');if(g[1])e.setAttribute('data-i18n',g[1]);else{e.removeAttribute('data-i18n');e.setAttribute('aria-label',g[2])}}};"
+            "[0,2].forEach(function(k,n){a.prSet(c[k],d[n],c[k].querySelector('img'))()});a.prDeck=d.slice(2).concat(d.slice(0,2))})()</script>\n")
+
+
+HERO = re.compile(r"(<!-- hero:cards start -->\n).*?(      <!-- hero:cards end -->)", re.S)
+
+
+def put_hero(src):
+    en = extract_i18n(src)["en"]
+    assert len(HERO.findall(src)) == 1
+    return HERO.sub(lambda m: m.group(1) + hero_cards(src, en) + m.group(2), src)
+
+
 def main():
     p = os.path.join(ROOT, "index.html")
     src = open(p, encoding="utf-8").read()
     slugs = home_slugs(src)
-    miss, extra = [s for s in slugs if s not in ART], [s for s in ART if s not in slugs]
+    miss, extra = [s for s in slugs if s not in ART or s not in TALL], [s for s in ART if s not in slugs]
     if miss or extra:
-        sys.exit("ERROR ART に無い: %s / トップに無い: %s" % (miss, extra))
+        sys.exit("ERROR ART か TALL に無い: %s / トップに無い: %s" % (miss, extra))
     if "--text" not in sys.argv:
         make_images()
     new = make_text(src)
-    new = put_first(new)
+    new = put_hero(put_first(new))
     d = extract_i18n(new)
     assert list(d) == LANGS and all(set(d[l]) == set(d["en"]) for l in LANGS)
     open(p, "w", encoding="utf-8").write(new)

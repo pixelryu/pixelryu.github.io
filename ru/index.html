@@ -79,7 +79,7 @@
 <link rel="stylesheet" href="../assets/site.css?v=20260814122656">
 <script>(function(){try{var t=localStorage.getItem("pixelryu_theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t==="light"?"#F4F1EA":"#0B0E13");}catch(e){}})();</script>
 <!-- pr-shell:css end -->
-<link rel="stylesheet" href="../assets/featured.css?v=20261231120000">
+<link rel="stylesheet" href="../assets/featured.css?v=20261231160000">
 </head>
 <body class="pr-home">
 <!-- pr-shell:header start -->
@@ -111,9 +111,14 @@
       </div>
     </div>
     <div class="pr-hero-art">
-      <img src="../assets/hero_1-240.webp" srcset="../assets/hero_1-240.webp 240w, ../assets/hero_1-360.webp 360w, ../assets/hero_1.webp 479w" sizes="(max-width: 760px) 30vw, 180px" alt="" width="479" height="640" fetchpriority="high" decoding="async">
-      <img src="../assets/hero_2-240.webp" srcset="../assets/hero_2-240.webp 240w, ../assets/hero_2-360.webp 360w, ../assets/hero_2.webp 479w" sizes="(max-width: 760px) 30vw, 180px" alt="" width="479" height="640" loading="lazy" decoding="async">
-      <img src="../assets/hero_3-240.webp" srcset="../assets/hero_3-240.webp 240w, ../assets/hero_3-360.webp 360w, ../assets/hero_3.webp 479w" sizes="(max-width: 760px) 30vw, 180px" alt="" width="479" height="640" loading="lazy" decoding="async">
+      <!-- 中央＝最新作、左右＝ほかの作品から無作為。左右は数秒ごとに裏返って別の作品になる（assets/featured.js）。
+           tools/gen_featured.py が作る（手で書き換えない）。 -->
+      <!-- hero:cards start -->
+      <a class="pr-hero-card" href="https://pixelryu.github.io/kado/ru/" data-game="kado" data-i18n-attr="aria-label" data-i18n="kado_title" aria-label="KADŌ — дзен-головоломка о цветах"><span class="pr-hero-flip"><img class="pr-hero-face" src="../assets/featured/kado-tall-240.webp" srcset="../assets/featured/kado-tall-240.webp 240w, ../assets/featured/kado-tall-360.webp 360w, ../assets/featured/kado-tall-480.webp 480w" sizes="(max-width: 760px) 30vw, 180px" alt="" width="480" height="640" decoding="async"></span></a>
+      <a class="pr-hero-card" href="https://pixelryu.github.io/narimono/ru/" data-game="narimono" data-i18n-attr="aria-label" data-i18n="narimono_title" aria-label="NARIMONO: японская головоломка"><span class="pr-hero-flip"><img class="pr-hero-face" src="../assets/featured/narimono-tall-240.webp" srcset="../assets/featured/narimono-tall-240.webp 240w, ../assets/featured/narimono-tall-360.webp 360w, ../assets/featured/narimono-tall-480.webp 480w" sizes="(max-width: 760px) 30vw, 180px" alt="" width="480" height="640" fetchpriority="high" decoding="async"></span></a>
+      <a class="pr-hero-card" href="https://pixelryu.github.io/hanko/ru/" data-game="hanko" data-i18n-attr="aria-label" data-i18n="hk_title" aria-label="HANKO — дзен-головоломка о резьбе печати"><span class="pr-hero-flip"><img class="pr-hero-face" src="../assets/featured/hanko-tall-240.webp" srcset="../assets/featured/hanko-tall-240.webp 240w, ../assets/featured/hanko-tall-360.webp 360w, ../assets/featured/hanko-tall-480.webp 480w" sizes="(max-width: 760px) 30vw, 180px" alt="" width="480" height="640" decoding="async"></span></a>
+      <script>(function(){var a=document.currentScript.parentNode,c=a.querySelectorAll('.pr-hero-card'),d=[["kado","kado_title"],["hanko","hk_title"],["hoshikari","hoshikari_title"],["okaeri","ok_title"],["shizuku","sz_title"],["senko","sk_title"],["wagashi","wg_title"],["counterparts","cp_title"],["tatami","tatami_title"],["temari","temari_title"],["bounce-cat","bc_title"],["hayate","hayate_title"],["sumlings","sumlings_title"],["parcel-pals","pp_title"],["issen","issen_title"],["hotaru","hotaru_title"],["liquid-glow-cosmic","","Liquid Glow"],["mole-whack","mw_title"]],i,j,t;for(i=d.length-1;i>0;i--){j=Math.floor(Math.random()*(i+1));t=d[i];d[i]=d[j];d[j]=t}a.prSet=function(e,g,m){var o=e.getAttribute('data-game'),r=function(v){return v.split(o+'/').join(g[0]+'/').split('/'+o+'-tall-').join('/'+g[0]+'-tall-')};m.srcset=r(m.srcset);m.src=r(m.getAttribute('src'));return function(){e.href=r(e.getAttribute('href'));e.setAttribute('data-game',g[0]);e.setAttribute('data-i18n-attr','aria-label');if(g[1])e.setAttribute('data-i18n',g[1]);else{e.removeAttribute('data-i18n');e.setAttribute('aria-label',g[2])}}};[0,2].forEach(function(k,n){a.prSet(c[k],d[n],c[k].querySelector('img'))()});a.prDeck=d.slice(2).concat(d.slice(0,2))})()</script>
+      <!-- hero:cards end -->
     </div>
   </section>
 
@@ -2225,7 +2230,7 @@
   </div>
 </footer>
 <!-- pr-shell:footer end -->
-<script src="../assets/featured.js?v=20261231120000" defer></script>
+<script src="../assets/featured.js?v=20261231160000" defer></script>
 <!-- pr-shell:js start -->
 <script src="../assets/shell-i18n.js?v=20260814122656" defer></script>
 <script src="../assets/site.js?v=20260814122656" defer></script>
