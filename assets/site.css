@@ -612,6 +612,7 @@ body.pr-game .tagline { text-transform: uppercase; font-size: 12.5px; letter-spa
 /* 動画・overview 導線 */
 .promo-video {
   display: block; width: 100%; height: auto; margin: 8px 0 26px;
+  aspect-ratio: 16 / 9;   /* 表紙の絵と動画の比率が違っても、読み込みの途中で高さを変えない（横の動画だけに使う） */
   border-radius: var(--radius); border: 1px solid var(--line); background: #000;
 }
 .video-pair .promo-video { margin-bottom: 14px; }
@@ -644,6 +645,8 @@ body.pr-game .tagline { text-transform: uppercase; font-size: 12.5px; letter-spa
 .tester-card strong, .tester-card-base strong, .faq-card strong, .info-card strong, .what-card strong {
   color: var(--text-0) !important; font-weight: 600;
 }
+/* 上の固定の帯に見出しが隠れないように、着地の位置を下げる */
+.tester-heading { scroll-margin-top: calc(var(--header-h) + 32px); }
 .tester-heading {
   font-size: 19px !important; color: var(--text-0) !important; margin: 0 0 10px !important;
   font-family: var(--font-display);
