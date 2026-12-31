@@ -1,0 +1,41 @@
+/* PixelRyu — featured.css（トップだけ）
+   大きな枠を横に切り替える。1枚ぶんの見た目は site.css の .pr-featured をそのまま使う。
+   JS が動かない時は、HTML に書いてある最新作の1枚だけが出る。 */
+.pr-feat { position: relative; margin-bottom: 34px; }
+.pr-feat-view {
+  overflow: hidden; overflow: clip; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--bg-1); touch-action: pan-y;
+}
+.pr-feat-track { display: flex; }
+.pr-feat-track.is-moving { transition: transform .65s cubic-bezier(.4, 0, .2, 1); }
+.pr-feat .pr-featured { flex: 0 0 100%; min-width: 0; margin: 0; border: 0; border-radius: 0; }
+.pr-feat-art-link { display: block; height: 100%; }
+/* 絵を絶対配置にして、枠の高さを文の側と最小値だけで決める（絵の読み込みで高さが動かない） */
+.pr-feat .pr-featured-art { min-height: 397px; overflow: hidden; }
+.pr-feat .pr-featured-art img { position: absolute; inset: 0; }
+.pr-feat .pr-featured-body { padding-bottom: 78px; }
+.pr-feat .pr-featured-body { min-width: 0; }
+.pr-feat .pr-featured-body h3, .pr-feat .pr-poetic { overflow-wrap: anywhere; }
+.pr-feat-avail { font-size: 13px; color: var(--text-2); margin: 12px 0 0; }
+
+.pr-feat-ctl { position: absolute; right: 22px; bottom: 20px; display: none; gap: 8px; }
+.pr-feat.is-ready .pr-feat-ctl { display: flex; }
+.pr-feat-ctl button {
+  width: 44px; height: 44px; padding: 0; border-radius: 999px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--surface); color: var(--text-1); border: 1px solid var(--line);
+}
+.pr-feat-ctl button:hover { background: var(--surface-hi); color: var(--text-0); }
+.pr-feat-ctl svg { width: 20px; height: 20px; fill: currentColor; }
+.pr-feat-ctl [data-act="toggle"] .ic-play, .pr-feat.is-paused .pr-feat-ctl .ic-pause { display: none; }
+.pr-feat.is-paused .pr-feat-ctl .ic-play { display: block; }
+
+@media (max-width: 760px) {
+  .pr-feat .pr-featured { grid-template-rows: auto 1fr; }
+  .pr-feat .pr-featured-art { min-height: 0; aspect-ratio: 3 / 2; }
+  .pr-feat .pr-featured-body { padding: 24px 20px 82px; justify-content: flex-start; }
+  .pr-feat-ctl { right: 0; left: 0; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pr-feat-track.is-moving { transition: none; }
+}

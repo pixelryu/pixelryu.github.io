@@ -238,6 +238,24 @@ for p in sorted(glob.glob(os.path.join(ROOT, "*", "index.html"))
         errors.append("[empty-i18n] %s: 中身が空の data-i18n 要素 %d 件 (%s)"
                       % (rel(p), len(empties), ", ".join(sorted(set(empties))[:4])))
 
+# (14) トップの大きな枠（全部のゲームが順番に出る）に、一覧の作品が漏れなく入っているか。
+#      素材が無い作品は、画面では黙って飛ばされるので、ここで止める。
+home = read(os.path.join(ROOT, "index.html"))
+for slug in re.findall(r'<li class="game-card"[^>]*>.*?<a href="([a-z0-9-]+)/"', home, re.S):
+    key = "feat_" + slug.replace("-", "_")
+    n = len(re.findall(r"(?m)^\s+%s: " % key, home))
+    lost = [w for w in (480, 768, 1200)
+            if not os.path.exists(os.path.join(ROOT, "assets", "featured", "%s-%d.webp" % (slug, w)))]
+    if n != 12 or lost:
+        errors.append("[featured] %s: 一言 %d/12言語・無い絵 %s（tools/gen_featured.py の ART に足して実行）" % (slug, n, lost))
+# 枠の最初の1枚は最新作（一覧の先頭のカード）。バッジもカードと同じか。
+_c = re.search(r'<li class="game-card"[^>]*>(.*?)</li>', home, re.S)
+_f = re.search(r"<!-- feat:first start -->(.*?)<!-- feat:first end -->", home, re.S)
+_b = lambda t: re.findall(r"\S+", (re.search(r'<div class="store-badges[^>]*>(.*?)</div>', t, re.S) or [0, ""])[1])
+_g = lambda t: re.search(r'<a [^>]*href="([a-z0-9-]+)/"', t)
+if not _f or not _g(_f[1]) or _g(_f[1])[1] != _g(_c[1])[1] or not _b(_f[1]) or _b(_f[1]) != _b(_c[1]):
+    errors.append("[featured] 枠の最初の1枚が、一覧の先頭のカードと違う（/usr/bin/python3 tools/gen_featured.py --text を実行）")
+
 if warns:
     print("\n".join("WARN  " + w for w in sorted(set(warns))))
 if errors:
